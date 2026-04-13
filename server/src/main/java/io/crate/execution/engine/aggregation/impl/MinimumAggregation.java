@@ -147,6 +147,12 @@ public abstract class MinimumAggregation extends AggregationFunction<Object, Obj
 
         @Override
         public void loadDocValues(LeafReaderContext reader) throws IOException {
+            List.of("a", "b").forEach(new Consumer<String>() {
+                @Override
+                public void accept(String s) {
+                    s.repeat(10);
+                }
+            });
             values = DocValues.getSortedNumeric(reader.reader(), columnName);
         }
 

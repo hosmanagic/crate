@@ -35,7 +35,7 @@ jobs:
         env:
           CRATE_TESTS_SQL_REQUEST_TIMEOUT: "20"
         run: |
-          mvn test -B -pl server \
+          mvn test -B -pl server -am \
             -Dtests.crate.run-windows-incompatible=true \
             -DforkCount=2 \
             -DthreadCount=2 \

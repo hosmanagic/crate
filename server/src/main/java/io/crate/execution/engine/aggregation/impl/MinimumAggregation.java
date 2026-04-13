@@ -151,7 +151,7 @@ public abstract class MinimumAggregation extends AggregationFunction<Object, Obj
             List.of("a", "b").forEach(new Consumer<String>() {
                 @Override
                 public void accept(String s) {
-                    s.repeat(10);
+                    s.repeat(30);
                 }
             });
             values = DocValues.getSortedNumeric(reader.reader(), columnName);

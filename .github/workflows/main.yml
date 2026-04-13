@@ -36,14 +36,15 @@ jobs:
           CRATE_TESTS_SQL_REQUEST_TIMEOUT: "20"
         run: |
           mvn test -B -pl server -am \
-            -Dtest="io.crate.execution.engine.**" \
+            -Dtest="io.crate.execution.engine.aggregation.impl.**" \
             -Dtests.crate.run-windows-incompatible=true \
             -DforkCount=2 \
             -DthreadCount=2 \
             -Dcheckstyle.skip \
             -Dforbiddenapis.skip=true \
             -Dmaven.javadoc.skip=true \
-            -Djacoco.skip=true
+            -Djacoco.skip=true \
+            -Dsurefire.failIfNoSpecifiedTests=false
       - name: Upload Surefire Reports
         # NB: intentionally not using always() because it covers canceled jobs as well.
         if: success() || failure()

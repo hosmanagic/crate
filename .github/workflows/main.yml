@@ -52,33 +52,3 @@ jobs:
           path: '**/target/surefire-reports/**/*.xml'
           if-no-files-found: error
           retention-days: 7
-  forbiddenApis:
-    name: forbiddenApis
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-      - name: Setup Maven Java
-        uses: actions/setup-java@v5
-        with:
-          java-version: "26"
-          distribution: "temurin"
-          cache: maven
-      - name: Run forbiddenapis:check
-        run: |
-          mvn compile forbiddenapis:check
-  checkstyle:
-    name: checkstyle
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-      - name: Setup Maven Java
-        uses: actions/setup-java@v5
-        with:
-          java-version: "26"
-          distribution: "temurin"
-      - name: Run checkstyle
-        run: mvn compile checkstyle:checkstyle

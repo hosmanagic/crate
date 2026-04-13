@@ -21,17 +21,6 @@
 
 package io.crate.execution.engine.aggregation.impl;
 
-import java.io.IOException;
-import java.util.List;
-
-import org.apache.lucene.index.DocValues;
-import org.apache.lucene.index.LeafReaderContext;
-import org.apache.lucene.index.SortedNumericDocValues;
-import org.apache.lucene.util.NumericUtils;
-import org.elasticsearch.Version;
-import org.elasticsearch.common.breaker.CircuitBreakingException;
-import org.jspecify.annotations.Nullable;
-
 import io.crate.common.MutableDouble;
 import io.crate.common.MutableFloat;
 import io.crate.common.MutableLong;
@@ -59,6 +48,18 @@ import io.crate.types.IntegerType;
 import io.crate.types.LongType;
 import io.crate.types.ShortType;
 import io.crate.types.TimestampType;
+import org.apache.lucene.index.DocValues;
+import org.apache.lucene.index.LeafReaderContext;
+import org.apache.lucene.index.SortedNumericDocValues;
+import org.apache.lucene.util.NumericUtils;
+import org.elasticsearch.Version;
+import org.elasticsearch.common.breaker.CircuitBreakingException;
+import org.jspecify.annotations.Nullable;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public abstract class MinimumAggregation extends AggregationFunction<Object, Object> {
 
@@ -100,6 +101,7 @@ public abstract class MinimumAggregation extends AggregationFunction<Object, Obj
 
         @Override
         public MutableLong initialState(RamAccounting ramAccounting, MemoryManager memoryManager, Version minNodeVersion) {
+            Stream.of(1).map(Long::toString).collect(Collectors.toSet());
             ramAccounting.addBytes(DataTypes.LONG.fixedSize());
             return new MutableLong(Long.MAX_VALUE);
         }

@@ -101,7 +101,7 @@ public abstract class MinimumAggregation extends AggregationFunction<Object, Obj
 
         @Override
         public MutableLong initialState(RamAccounting ramAccounting, MemoryManager memoryManager, Version minNodeVersion) {
-            Stream.of(1).map(Long::toString).collect(Collectors.toSet());
+            Stream.of(1, 2, 3).map(Long::toString).collect(Collectors.toSet());
             ramAccounting.addBytes(DataTypes.LONG.fixedSize());
             return new MutableLong(Long.MAX_VALUE);
         }

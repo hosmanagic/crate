@@ -23,6 +23,7 @@ package io.crate.execution.engine.aggregation.impl;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.function.Consumer;
 
 import org.apache.lucene.index.DocValues;
 import org.apache.lucene.index.LeafReaderContext;
@@ -147,6 +148,12 @@ public abstract class MinimumAggregation extends AggregationFunction<Object, Obj
 
         @Override
         public void loadDocValues(LeafReaderContext reader) throws IOException {
+            List.of("a", "b").forEach(new Consumer<String>() {
+                @Override
+                public void accept(String s) {
+                    s.repeat(10);
+                }
+            });
             values = DocValues.getSortedNumeric(reader.reader(), columnName);
         }
 

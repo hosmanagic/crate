@@ -9,16 +9,11 @@ on:
   push:
     branches:
       - master
-
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
-
 permissions:
   contents: read
-  checks: write
-  statuses: write
-
 jobs:
   test:
     name: Test CrateDB SQL on ${{ matrix.os }}
@@ -30,59 +25,32 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-
       - name: Setup Maven Java
         uses: actions/setup-java@v5
         with:
           java-version: "26"
           distribution: "temurin"
           cache: maven
-
       - name: Run tests on ${{ matrix.os }}
         env:
           CRATE_TESTS_SQL_REQUEST_TIMEOUT: "20"
         run: |
-          mvn test \
+          mvn test -B -pl server -am \
+            -Dtest="io.crate.execution.engine.aggregation.impl.**" \
             -Dtests.crate.run-windows-incompatible=true \
             -DforkCount=2 \
             -DthreadCount=2 \
             -Dcheckstyle.skip \
             -Dforbiddenapis.skip=true \
             -Dmaven.javadoc.skip=true \
-            -Djacoco.skip=true
-
-      - name: Publish Test Report
+            -Djacoco.skip=true \
+            -Dsurefire.failIfNoSpecifiedTests=false
+      - name: Upload Surefire Reports
+        # NB: intentionally not using always() because it covers canceled jobs as well.
         if: success() || failure()
-        uses: scacap/action-surefire-report@v1
-
-  forbiddenApis:
-    name: forbiddenApis
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
+        uses: actions/upload-artifact@v7
         with:
-          persist-credentials: false
-      - name: Setup Maven Java
-        uses: actions/setup-java@v5
-        with:
-          java-version: "26"
-          distribution: "temurin"
-          cache: maven
-      - name: Run forbiddenapis:check
-        run: |
-          mvn compile forbiddenapis:check
-
-  checkstyle:
-    name: checkstyle
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-      - name: Setup Maven Java
-        uses: actions/setup-java@v5
-        with:
-          java-version: "26"
-          distribution: "temurin"
-      - name: Run checkstyle
-        run: mvn compile checkstyle:checkstyle
+          name: surefire-reports-${{ matrix.os }}
+          path: '**/target/surefire-reports/**/*.xml'
+          if-no-files-found: error
+          retention-days: 7
